@@ -60,7 +60,11 @@ export default {
   // ui + api
   async fetch(request, env) {
     await init(env);
-    if (!authorized(request, env)) {
+    // secret missing = tell it, instead of a silent 401
+    if (!env.ADMIN_PASSWORD) {
+      return new Response("ADMIN_PASSWORD secret is not set", { status: 500 });
+    }
+    if (!(await authorized(request, env))) {
       return new Response("Authentication required", {
         status: 401,
         headers: { "WWW-Authenticate": 'Basic realm="TempMail", charset="UTF-8"' },
@@ -136,14 +140,25 @@ function json(data, status = 200) {
 }
 
 // basic auth, username ignored
-function authorized(request, env) {
-  if (!env.ADMIN_PASSWORD) return false; // no password = no access
+async function authorized(request, env) {
   const h = request.headers.get("Authorization") || "";
   if (!h.startsWith("Basic ")) return false;
-  let decoded = "";
-  try { decoded = atob(h.slice(6)); } catch { return false; }
-  const pass = decoded.slice(decoded.indexOf(":") + 1);
-  return safeEqual(pass, env.ADMIN_PASSWORD);
+  let pass = "";
+  try {
+    // decode as utf-8 (atob alone breaks non-ascii chars)
+    const bytes = Uint8Array.from(atob(h.slice(6)), (c) => c.charCodeAt(0));
+    const decoded = new TextDecoder().decode(bytes);
+    pass = decoded.slice(decoded.indexOf(":") + 1);
+  } catch {
+    return false;
+  }
+  // compare hashes: constant length, no length leak
+  return safeEqual(await sha256(pass), await sha256(env.ADMIN_PASSWORD.trim()));
+}
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // constant-time compare
