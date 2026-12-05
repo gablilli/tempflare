@@ -1,0 +1,18 @@
+name = "tempmail"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+# domains for the generator (comma separated)
+DOMAINS = "example.com,example.org"
+# retention in days
+RETENTION_DAYS = "7"
+
+# d1 is auto-provisioned on deploy
+[[d1_databases]]
+binding = "DB"
+database_name = "tempmail"
+
+# hourly cleanup
+[triggers]
+crons = ["0 * * * *"]
