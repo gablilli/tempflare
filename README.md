@@ -41,7 +41,7 @@ Specific rules (real addresses) take priority over the catch-all, so existing ma
 
 | name | where | default | description |
 |---|---|---|---|
-| `DOMAINS` | `wrangler.toml` | `example.com,example.org` | domains offered by the generator |
+| `DOMAINS` | `wrangler.toml` | `example.com,example.org` | domains offered by the mail generator |
 | `RETENTION_DAYS` | `wrangler.toml` | `7` | days before mails are deleted |
 | `ADMIN_PASSWORD` | secret | none | UI password (any username works) |
 
