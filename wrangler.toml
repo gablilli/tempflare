@@ -1,18 +1,32 @@
 name = "tempmail"
-main = "src/worker.js"
+main = "src/index.js"
 compatibility_date = "2025-01-01"
-
+ 
 [vars]
 # domains for the generator (comma separated)
 DOMAINS = "example.com,example.org"
 # retention in days
 RETENTION_DAYS = "7"
-
+# "true" = only accept mail for addresses created via UI/API/MCP
+STRICT = "false"
+ 
+# worker previews (branch / PR builds): preview-safe values
+# cron triggers are not available in previews
+[previews.vars]
+DOMAINS = "example.com,example.org"
+RETENTION_DAYS = "7"
+STRICT = "false"
+ 
 # d1 is auto-provisioned on deploy
 [[d1_databases]]
 binding = "DB"
 database_name = "tempmail"
-
-# hourly cleanup
+ 
+# hourly cleanup (old mails + expired addresses)
 [triggers]
 crons = ["0 * * * *"]
+ 
+# secrets (wrangler secret put <NAME>):
+#   ADMIN_PASSWORD  UI login (basic auth, any username)
+#   API_KEY         optional token for API + MCP
+ 

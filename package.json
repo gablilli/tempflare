@@ -2,7 +2,11 @@
   "name": "tempmail",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "node --check src/index.js && node --check src/ui.js",
+    "deploy": "wrangler deploy"
+  },
   "dependencies": { "postal-mime": "^4.2.1" },
   "devDependencies": { "wrangler": "^4.0.0" },
   "cloudflare": {
